@@ -644,7 +644,7 @@ para(
 )
 heading("Приложение Д. Интерфейс каталога", new=True)
 picture(
-    Path("artifacts/screenshots/catalog_view.png"),
+    Path("artifacts/screenshots/catalog_view.jpg"),
     "Рисунок Д.1 — Главная страница каталога",
 )
 para(
@@ -652,7 +652,7 @@ para(
 )
 heading("Приложение Е. Карточка рецепта", new=True)
 picture(
-    Path("artifacts/screenshots/recipe_view.png"),
+    Path("artifacts/screenshots/recipe_view.jpg"),
     "Рисунок Е.1 — Просмотр рецепта",
 )
 para(

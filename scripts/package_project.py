@@ -24,8 +24,8 @@ def selected(path):
         return False
     if rel.parts[:2] == ("artifacts", "screenshots"):
         return path.name in [
-            "catalog_view.png",
-            "recipe_view.png",
+            "catalog_view.png", "catalog_view.jpg",
+            "recipe_view.png", "recipe_view.jpg",
             "mobile.png",
         ]
     if rel.parts[0] == "artifacts":

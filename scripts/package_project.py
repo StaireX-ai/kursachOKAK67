@@ -14,7 +14,7 @@ def selected(path):
     rel = path.relative_to(ROOT)
     if any(part in SKIP for part in rel.parts):
         return False
-    if path.name == ".env" or path.name.startswith(".coverage"):
+    if path.name in {".env", "SHA256SUMS.txt"} or path.name.startswith(".coverage"):
         return False
     if path.suffix in [".pyc", ".zip"]:
         return False

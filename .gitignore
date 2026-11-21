@@ -4,3 +4,9 @@ __pycache__/
 .env
 .idea/
 .vscode/
+
+.pytest_cache/
+.coverage*
+staticfiles/
+media/*.jpg
+artifacts/coverage/

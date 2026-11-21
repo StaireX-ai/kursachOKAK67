@@ -1,0 +1,18 @@
+@startuml
+actor Пользователь
+participant Django
+participant FastAPI
+database PostgreSQL
+actor Администратор
+Пользователь -> Django: Форма отзыва + CSRF
+Django -> FastAPI: POST /recipes/{id}/reviews + JWT
+FastAPI -> PostgreSQL: INSERT status=pending
+FastAPI --> Django: 201, pending
+Django --> Пользователь: Отправлено на проверку
+... Позднее, отдельный запрос ...
+Администратор -> Django: Решение по отзыву
+Django -> FastAPI: POST /reviews/{id}/moderate + JWT admin
+FastAPI -> PostgreSQL: UPDATE status=approved/rejected
+FastAPI --> Django: 200, новый статус
+Django --> Администратор: Очередь обновлена
+@enduml

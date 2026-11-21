@@ -13,10 +13,14 @@ class Base(DeclarativeBase):
 
 
 if not DATABASE_URL.startswith("postgresql"):
-    raise RuntimeError("The coursework requires PostgreSQL; SQLite is not supported.")
+    raise RuntimeError(
+        "The coursework requires PostgreSQL; SQLite is not supported."
+    )
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, expire_on_commit=False, autoflush=True)
+SessionLocal = sessionmaker(
+    bind=engine, expire_on_commit=False, autoflush=True
+)
 
 
 def get_db() -> Generator[Session, None, None]:

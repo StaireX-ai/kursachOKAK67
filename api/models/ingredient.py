@@ -5,6 +5,8 @@ from api.db import Base
 
 
 class Ingredient(Base):
+    """Описывает таблицу предметной области и её ограничения."""
+
     __tablename__ = "ingredients"
 
     id: Mapped[int] = mapped_column(primary_key=True)

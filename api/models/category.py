@@ -5,6 +5,8 @@ from api.db import Base
 
 
 class Category(Base):
+    """Описывает таблицу предметной области и её ограничения."""
+
     __tablename__ = "categories"
 
     id: Mapped[int] = mapped_column(primary_key=True)

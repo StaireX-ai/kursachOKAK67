@@ -1,0 +1,31 @@
+@startuml 67
+title Диаграмма последовательности: Оставление отзыва
+autonumber
+
+actor "Зарегистрированный\nпользователь" as User
+participant "Интерфейс" as UI
+participant "Сервер" as Server
+database "База данных" as DB
+participant "Система модерации" as Moderation
+
+activate User
+User -> UI: Нажать "Оставить отзыв"
+activate UI
+UI -> User: Показать форму
+User -> UI: Ввести текст и отправить
+UI -> Server: Запрос на сохранение
+activate Server
+Server -> DB: Сохранить отзыв (ожидание)
+activate DB
+DB --> Server: Отзыв сохранен
+deactivate DB
+Server -> Moderation: Отправить на проверку
+activate Moderation
+Moderation --> Server: Отзыв одобрен
+deactivate Moderation
+Server --> UI: Отзыв опубликован
+deactivate Server
+UI --> User: Показать сообщение
+deactivate UI
+deactivate User
+@enduml

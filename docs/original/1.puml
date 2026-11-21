@@ -1,0 +1,31 @@
+@startuml 67
+title Use Case Diagram
+left to right direction
+
+actor "Незарегистрированный\nпользователь" as A_guest
+actor "Зарегистрированный\nпользователь" as A_user
+actor "Администратор" as A_admin
+
+A_guest <|-- A_user
+
+rectangle "Информационная система" {
+    usecase "Регистрация" as UC_reg
+    usecase "Авторизация" as UC_auth
+    usecase "Просмотр рецептов" as UC_view
+    usecase "Оставить отзыв" as UC_rev
+    usecase "Отправить историю\nприготовления блюда" as UC_story
+    usecase "Предмодерация отзывов" as UC_mod
+    usecase "Занесение рецептов" as UC_rec
+}
+
+A_guest -- UC_reg
+A_guest -- UC_view
+A_user -- UC_view
+A_user -- UC_rev
+A_user -- UC_story
+A_admin -- UC_mod
+A_admin -- UC_rec
+
+UC_rev ..> UC_auth : <<include>>
+UC_story ..> UC_auth : <<include>>
+@enduml

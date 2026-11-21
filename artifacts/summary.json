@@ -1,0 +1,18 @@
+{
+  "api": {
+    "covered_lines": 829,
+    "statements": 839,
+    "percent": 98.81
+  },
+  "django": {
+    "covered_lines": 216,
+    "statements": 217,
+    "percent": 99.54
+  },
+  "tests_passed": 69,
+  "date": "2026-11-21",
+  "python": "3.12.14",
+  "postgresql": "17",
+  "browser_flow": "passed",
+  "clean_install": "passed"
+}

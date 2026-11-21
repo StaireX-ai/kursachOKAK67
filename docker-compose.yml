@@ -13,3 +13,4 @@ services:
       retries: 20
 volumes:
   recipe_db:
+

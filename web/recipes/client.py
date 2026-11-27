@@ -7,7 +7,7 @@ from recipes.api_error import APIError
 
 def call(request, method, path, **kwargs):
     """Вызывает выбранную версию API и обновляет истёкший токен."""
-    version = request.session.get("api_version", settings.DEFAULT_API_VERSION)
+    version = "v1"
     url = settings.API_BASE_URL + "/api/" + version + path
     headers = {}
     if request.session.get("access_token"):
@@ -15,35 +15,30 @@ def call(request, method, path, **kwargs):
     try:
         with httpx.Client(timeout=20) as client:
             response = client.request(method, url, headers=headers, **kwargs)
-            if response.status_code == 401 and request.session.get(
-                "refresh_token"
-            ):
+            if response.status_code == 401 and request.session.get("refresh_token"):
                 refreshed = client.post(
-                    settings.API_BASE_URL
-                    + "/api/"
-                    + version
-                    + "/auth/refresh",
+                    settings.API_BASE_URL + "/api/" + version + "/auth/refresh",
                     json={"refresh_token": request.session["refresh_token"]},
                 )
                 if refreshed.status_code == 200:
                     tokens = refreshed.json()
                     request.session.update(tokens)
-                    headers["Authorization"] = (
-                        "Bearer " + tokens["access_token"]
-                    )
-                    response = client.request(
-                        method, url, headers=headers, **kwargs
-                    )
+                    headers["Authorization"] = "Bearer " + tokens["access_token"]
+                    response = client.request(method, url, headers=headers, **kwargs)
                 else:
                     for key in ["access_token", "refresh_token", "user"]:
                         request.session.pop(key, None)
     except httpx.RequestError as exc:
-        raise APIError(
-            "Сервис рецептов недоступен. Проверьте запуск API."
-        ) from exc
+        raise APIError("Сервис рецептов недоступен. Проверьте запуск API.") from exc
     if response.is_error:
         try:
-            message = response.json().get("detail", "Ошибка запроса")
+            data = response.json()
+            error = data.get("error", {})
+            message = error.get("message", data.get("detail", "Ошибка запроса"))
+            if error.get("details"):
+                message += ": " + "; ".join(
+                    item["field"] + " — " + item["issue"] for item in error["details"]
+                )
             if isinstance(message, list):
                 message = "; ".join(
                     str(e.get("loc", ["поле"])[-1]) + ": " + e.get("msg", "")

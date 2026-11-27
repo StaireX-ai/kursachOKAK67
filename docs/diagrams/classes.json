@@ -1,0 +1,947 @@
+[
+  {
+    "name": "AuthController",
+    "file": "app/controllers/auth_controller.py",
+    "group": "controllers",
+    "bases": [],
+    "fields": [],
+    "methods": [
+      "async register()",
+      "async login()",
+      "async refresh()",
+      "async me()",
+      "async logout()"
+    ]
+  },
+  {
+    "name": "ExportController",
+    "file": "app/controllers/export_controller.py",
+    "group": "controllers",
+    "bases": [],
+    "fields": [],
+    "methods": [
+      "async export()"
+    ]
+  },
+  {
+    "name": "IngredientController",
+    "file": "app/controllers/ingredient_controller.py",
+    "group": "controllers",
+    "bases": [],
+    "fields": [],
+    "methods": [
+      "async ingredients()",
+      "async add_ingredient()",
+      "async edit_ingredient()",
+      "async delete_ingredient()",
+      "async add_conversion()",
+      "async convert()",
+      "async prices()",
+      "async add_price()"
+    ]
+  },
+  {
+    "name": "MediaController",
+    "file": "app/controllers/media_controller.py",
+    "group": "controllers",
+    "bases": [],
+    "fields": [],
+    "methods": [
+      "async upload()"
+    ]
+  },
+  {
+    "name": "RecipeController",
+    "file": "app/controllers/recipe_controller.py",
+    "group": "controllers",
+    "bases": [],
+    "fields": [],
+    "methods": [
+      "async list_recipes()",
+      "async recipe_detail()",
+      "async create_recipe()",
+      "async update_recipe()",
+      "async patch_recipe()",
+      "async delete_recipe()"
+    ]
+  },
+  {
+    "name": "ReferenceController",
+    "file": "app/controllers/reference_controller.py",
+    "group": "controllers",
+    "bases": [],
+    "fields": [],
+    "methods": [
+      "async units()",
+      "async add_unit()",
+      "async categories()",
+      "async add_category()",
+      "async edit_category()",
+      "async delete_category()"
+    ]
+  },
+  {
+    "name": "ReviewController",
+    "file": "app/controllers/review_controller.py",
+    "group": "controllers",
+    "bases": [],
+    "fields": [],
+    "methods": [
+      "async reviews()",
+      "async add_review()",
+      "async moderation()",
+      "async moderate()"
+    ]
+  },
+  {
+    "name": "StoryController",
+    "file": "app/controllers/story_controller.py",
+    "group": "controllers",
+    "bases": [],
+    "fields": [],
+    "methods": [
+      "async stories()",
+      "async add_story()"
+    ]
+  },
+  {
+    "name": "AppError",
+    "file": "app/core/app_error.py",
+    "group": "core",
+    "bases": [
+      "Exception"
+    ],
+    "fields": [],
+    "methods": [
+      "__init__()"
+    ]
+  },
+  {
+    "name": "AuthSession",
+    "file": "app/models/auth_session.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: str",
+      "user_id: int",
+      "expires_at: datetime",
+      "revoked: bool"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Base",
+    "file": "app/models/base.py",
+    "group": "models",
+    "bases": [
+      "SQLModel"
+    ],
+    "fields": [],
+    "methods": []
+  },
+  {
+    "name": "Category",
+    "file": "app/models/category.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "name: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Conversion",
+    "file": "app/models/conversion.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "ingredient_id: int",
+      "unit_id: int",
+      "factor: Decimal"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Ingredient",
+    "file": "app/models/ingredient.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "name: str",
+      "base_unit_id: int",
+      "image_url: str | None"
+    ],
+    "methods": []
+  },
+  {
+    "name": "IngredientPrice",
+    "file": "app/models/ingredient_price.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "ingredient_id: int",
+      "amount: Decimal",
+      "quantity: Decimal",
+      "unit_id: int",
+      "effective_at: datetime"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Recipe",
+    "file": "app/models/recipe.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "title: str",
+      "description: str",
+      "servings: int",
+      "created_at: datetime"
+    ],
+    "methods": []
+  },
+  {
+    "name": "RecipeCategory",
+    "file": "app/models/recipe_category.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "recipe_id: int",
+      "category_id: int"
+    ],
+    "methods": []
+  },
+  {
+    "name": "RecipeIngredient",
+    "file": "app/models/recipe_ingredient.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "recipe_id: int",
+      "ingredient_id: int",
+      "quantity: Decimal",
+      "unit_id: int",
+      "optional: bool"
+    ],
+    "methods": []
+  },
+  {
+    "name": "RecipePhoto",
+    "file": "app/models/recipe_photo.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "recipe_id: int",
+      "url: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "RecipeStep",
+    "file": "app/models/recipe_step.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "recipe_id: int",
+      "position: int",
+      "action: str",
+      "duration_minutes: Decimal"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Review",
+    "file": "app/models/review.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "recipe_id: int",
+      "user_id: int",
+      "rating: int",
+      "text: str",
+      "status: str",
+      "created_at: datetime"
+    ],
+    "methods": []
+  },
+  {
+    "name": "StepIngredient",
+    "file": "app/models/step_ingredient.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "step_id: int",
+      "ingredient_id: int",
+      "quantity: Decimal",
+      "unit_id: int"
+    ],
+    "methods": []
+  },
+  {
+    "name": "StepPhoto",
+    "file": "app/models/step_photo.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "step_id: int",
+      "url: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "StepPredecessor",
+    "file": "app/models/step_predecessor.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "step_id: int",
+      "predecessor_id: int"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Story",
+    "file": "app/models/story.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "recipe_id: int",
+      "user_id: int",
+      "text: str",
+      "created_at: datetime"
+    ],
+    "methods": []
+  },
+  {
+    "name": "StoryPhoto",
+    "file": "app/models/story_photo.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "story_id: int",
+      "url: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Unit",
+    "file": "app/models/unit.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "name: str",
+      "symbol: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "User",
+    "file": "app/models/user.py",
+    "group": "models",
+    "bases": [
+      "Base"
+    ],
+    "fields": [
+      "id: int | None",
+      "username: str",
+      "email: str",
+      "password_hash: str",
+      "role: str",
+      "created_at: datetime",
+      "last_name: str",
+      "first_name: str",
+      "patronymic: str"
+    ],
+    "methods": [
+      "get_full_name()"
+    ]
+  },
+  {
+    "name": "CategoryRead",
+    "file": "app/schemas/category_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "name: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "ConversionRead",
+    "file": "app/schemas/conversion_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "ingredient_id: int",
+      "unit_id: int",
+      "factor: Decimal",
+      "unit_name: str | None"
+    ],
+    "methods": []
+  },
+  {
+    "name": "ConversionWrite",
+    "file": "app/schemas/conversion_write.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "unit_id: int",
+      "factor: Decimal"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Credentials",
+    "file": "app/schemas/credentials.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "username: str",
+      "password: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "ErrorBody",
+    "file": "app/schemas/error_body.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "code: str",
+      "message: str",
+      "details: list[ErrorDetail]",
+      "request_id: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "ErrorDetail",
+    "file": "app/schemas/error_detail.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "field: str",
+      "issue: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "ErrorResponse",
+    "file": "app/schemas/error_response.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "error: ErrorBody"
+    ],
+    "methods": []
+  },
+  {
+    "name": "IngredientRead",
+    "file": "app/schemas/ingredient_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "name: str",
+      "base_unit_id: int",
+      "image_url: str | None",
+      "unit_name: str",
+      "conversions: list[ConversionRead]",
+      "prices: list[PriceRead]"
+    ],
+    "methods": []
+  },
+  {
+    "name": "IngredientWrite",
+    "file": "app/schemas/ingredient_write.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "name: str",
+      "base_unit_id: int",
+      "image_url: str | None"
+    ],
+    "methods": []
+  },
+  {
+    "name": "InheritedRead",
+    "file": "app/schemas/inherited_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "ingredient_id: int",
+      "ingredient_name: str",
+      "quantity: Decimal",
+      "unit_name: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "MediaRead",
+    "file": "app/schemas/media_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "url: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Moderation",
+    "file": "app/schemas/moderation.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "status: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Named",
+    "file": "app/schemas/named.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "name: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Portion",
+    "file": "app/schemas/portion.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "ingredient_id: int",
+      "quantity: Decimal",
+      "unit_id: int",
+      "optional: bool"
+    ],
+    "methods": []
+  },
+  {
+    "name": "PortionRead",
+    "file": "app/schemas/portion_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "ingredient_id: int",
+      "quantity: Decimal",
+      "unit_id: int",
+      "ingredient_name: str",
+      "unit_name: str",
+      "optional: bool"
+    ],
+    "methods": []
+  },
+  {
+    "name": "PriceRead",
+    "file": "app/schemas/price_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "ingredient_id: int",
+      "unit_id: int",
+      "amount: Decimal",
+      "quantity: Decimal",
+      "effective_at: datetime"
+    ],
+    "methods": []
+  },
+  {
+    "name": "PriceWrite",
+    "file": "app/schemas/price_write.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "amount: Decimal",
+      "quantity: Decimal",
+      "unit_id: int",
+      "effective_at: datetime | None"
+    ],
+    "methods": []
+  },
+  {
+    "name": "QuantityRead",
+    "file": "app/schemas/quantity_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "quantity: Decimal",
+      "unit_id: int"
+    ],
+    "methods": []
+  },
+  {
+    "name": "RecipePage",
+    "file": "app/schemas/recipe_page.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "items: list[RecipeRead]",
+      "total: int",
+      "page: int",
+      "page_size: int",
+      "pages: int"
+    ],
+    "methods": []
+  },
+  {
+    "name": "RecipePatch",
+    "file": "app/schemas/recipe_patch.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "title: str | None",
+      "description: str | None",
+      "servings: int | None",
+      "category_ids: list[int] | None",
+      "ingredients: list[Portion] | None",
+      "steps: list[StepWrite] | None",
+      "photos: list[str] | None"
+    ],
+    "methods": []
+  },
+  {
+    "name": "RecipeRead",
+    "file": "app/schemas/recipe_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "title: str",
+      "description: str",
+      "servings: int",
+      "created_at: datetime",
+      "category_ids: list[int]",
+      "categories: list[CategoryRead]",
+      "ingredients: list[PortionRead]",
+      "steps: list[StepRead]",
+      "photos: list[str]",
+      "cooking_minutes: Decimal",
+      "estimated_cost: Decimal",
+      "mandatory_cost: Decimal",
+      "cost_complete: bool",
+      "missing_prices: list[str]"
+    ],
+    "methods": []
+  },
+  {
+    "name": "RecipeWrite",
+    "file": "app/schemas/recipe_write.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "title: str",
+      "description: str",
+      "servings: int",
+      "category_ids: list[int]",
+      "ingredients: list[Portion]",
+      "steps: list[StepWrite]",
+      "photos: list[str]"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Refresh",
+    "file": "app/schemas/refresh.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "refresh_token: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "Registration",
+    "file": "app/schemas/registration.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "username: str",
+      "email: EmailStr",
+      "password: str",
+      "last_name: str",
+      "first_name: str",
+      "patronymic: str"
+    ],
+    "methods": [
+      "check_password()",
+      "normalize_name()"
+    ]
+  },
+  {
+    "name": "ReviewRead",
+    "file": "app/schemas/review_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "recipe_id: int",
+      "user_id: int",
+      "rating: int",
+      "text: str",
+      "status: str",
+      "created_at: datetime",
+      "username: str | None",
+      "recipe_title: str | None"
+    ],
+    "methods": []
+  },
+  {
+    "name": "ReviewWrite",
+    "file": "app/schemas/review_write.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "rating: int",
+      "text: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "StepRead",
+    "file": "app/schemas/step_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "position: int",
+      "action: str",
+      "duration_minutes: Decimal",
+      "predecessors: list[int]",
+      "ingredients: list[PortionRead]",
+      "inherited_ingredients: list[InheritedRead]",
+      "photos: list[str]"
+    ],
+    "methods": []
+  },
+  {
+    "name": "StepWrite",
+    "file": "app/schemas/step_write.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "position: int",
+      "action: str",
+      "duration_minutes: Decimal",
+      "predecessors: list[int]",
+      "ingredients: list[Portion]",
+      "photos: list[str]"
+    ],
+    "methods": []
+  },
+  {
+    "name": "StoryRead",
+    "file": "app/schemas/story_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "recipe_id: int",
+      "user_id: int",
+      "text: str",
+      "created_at: datetime",
+      "username: str | None",
+      "photos: list[str]"
+    ],
+    "methods": []
+  },
+  {
+    "name": "StoryWrite",
+    "file": "app/schemas/story_write.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "text: str",
+      "photos: list[str]"
+    ],
+    "methods": []
+  },
+  {
+    "name": "TokenPair",
+    "file": "app/schemas/token_pair.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "access_token: str",
+      "refresh_token: str",
+      "token_type: str",
+      "user: UserRead"
+    ],
+    "methods": []
+  },
+  {
+    "name": "UnitRead",
+    "file": "app/schemas/unit_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "name: str",
+      "symbol: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "UnitWrite",
+    "file": "app/schemas/unit_write.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "name: str",
+      "symbol: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "UserRead",
+    "file": "app/schemas/user_read.py",
+    "group": "schemas",
+    "bases": [
+      "BaseModel"
+    ],
+    "fields": [
+      "id: int",
+      "username: str",
+      "email: str",
+      "role: str",
+      "last_name: str",
+      "first_name: str",
+      "patronymic: str",
+      "full_name: str"
+    ],
+    "methods": []
+  },
+  {
+    "name": "APIError",
+    "file": "web/recipes/api_error.py",
+    "group": "recipes",
+    "bases": [
+      "Exception"
+    ],
+    "fields": [],
+    "methods": [
+      "__init__()"
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+class APIError {
+__init__()
+}
+Exception <|-- APIError
+@enduml

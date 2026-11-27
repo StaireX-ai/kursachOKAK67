@@ -1,6 +1,6 @@
 from decimal import Decimal
 import pytest
-from api.domain import schedule, convert_amount
+from app.core.calculations import schedule, convert_amount
 
 
 def test_parallel_schedule_and_shared_ancestor():
@@ -36,9 +36,7 @@ def test_conversion():
     assert convert_amount(180, 1, 180) == Decimal("1")
 
 
-@pytest.mark.parametrize(
-    "q,a,b", [(0, 1, 1), (-1, 1, 1), (1, 0, 1), (1, 1, 0)]
-)
+@pytest.mark.parametrize("q,a,b", [(0, 1, 1), (-1, 1, 1), (1, 0, 1), (1, 1, 0)])
 def test_invalid_conversion(q, a, b):
     with pytest.raises(ValueError):
         convert_amount(q, a, b)

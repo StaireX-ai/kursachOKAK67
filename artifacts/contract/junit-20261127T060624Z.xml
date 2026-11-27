@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites disabled="0" errors="0" failures="0" tests="21" time="61.97755979999965">
+	<testsuite disabled="0" errors="0" failures="0" name="schemathesis" skipped="0" tests="21" time="61.97755979999965" hostname="8b6099555d71">
+		<testcase name="POST /api/v1/categories" time="1.525437"/>
+		<testcase name="POST /api/v1/ingredients" time="0.085325"/>
+		<testcase name="POST /api/v1/recipes" time="0.592334"/>
+		<testcase name="PUT /api/v1/recipes/{oid}" time="0.463309"/>
+		<testcase name="POST /api/v1/units" time="0.089477"/>
+		<testcase name="GET /api/v1/auth/me" time="0.069109"/>
+		<testcase name="GET /api/v1/categories" time="0.012440"/>
+		<testcase name="GET /api/v1/ingredients" time="0.126026"/>
+		<testcase name="GET /api/v1/ingredients/{oid}/convert" time="0.067760"/>
+		<testcase name="GET /api/v1/ingredients/{oid}/prices" time="0.038621"/>
+		<testcase name="GET /api/v1/moderation/reviews" time="0.069011"/>
+		<testcase name="GET /api/v1/recipes" time="0.514833"/>
+		<testcase name="GET /api/v1/recipes/{oid}" time="0.065913"/>
+		<testcase name="PATCH /api/v1/recipes/{oid}" time="0.350804"/>
+		<testcase name="GET /api/v1/recipes/{oid}/export.{kind}" time="0.037548"/>
+		<testcase name="GET /api/v1/recipes/{oid}/reviews" time="0.042639"/>
+		<testcase name="GET /api/v1/recipes/{oid}/stories" time="57.378380"/>
+		<testcase name="GET /api/v1/reports/project.docx" time="0.120954"/>
+		<testcase name="GET /api/v1/units" time="0.013427"/>
+		<testcase name="GET /health" time="0.008785"/>
+		<testcase name="DELETE /api/v1/recipes/{oid}" time="0.305429"/>
+	</testsuite>
+</testsuites>

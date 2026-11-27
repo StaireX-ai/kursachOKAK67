@@ -1,0 +1,53 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+class AuthController {
+async register()
+async login()
+async refresh()
+async me()
+async logout()
+}
+class ExportController {
+async export()
+}
+class IngredientController {
+async ingredients()
+async add_ingredient()
+async edit_ingredient()
+async delete_ingredient()
+async add_conversion()
+async convert()
+async prices()
+async add_price()
+}
+class MediaController {
+async upload()
+}
+class RecipeController {
+async list_recipes()
+async recipe_detail()
+async create_recipe()
+async update_recipe()
+async patch_recipe()
+async delete_recipe()
+}
+class ReferenceController {
+async units()
+async add_unit()
+async categories()
+async add_category()
+async edit_category()
+async delete_category()
+}
+class ReviewController {
+async reviews()
+async add_review()
+async moderation()
+async moderate()
+}
+class StoryController {
+async stories()
+async add_story()
+}
+@enduml

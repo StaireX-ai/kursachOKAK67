@@ -1,50 +1,53 @@
+import os
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-from api.db import engine, get_db
-from api.main import app
-from api.models import User
-from api.security import hash_password
+from httpx import AsyncClient, ASGITransport
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.pool import NullPool
+from app.core.config import DATABASE_URL
+from app.db.session import get_session
+from app.main import app
+from app.models import User
+from app.core.security import hash_password
 
 
 @pytest.fixture
-def db():
-    with engine.connect() as connection:
-        transaction = connection.begin()
-        session = Session(
-            bind=connection, join_transaction_mode="create_savepoint"
+async def db():
+    assert DATABASE_URL.endswith(
+        "_test"
+    ), "Тесты допускаются только в отдельной базе *_test"
+    engine = create_async_engine(DATABASE_URL, poolclass=NullPool)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            join_transaction_mode="create_savepoint",
+            expire_on_commit=False,
         )
         yield session
-        session.close()
-        transaction.rollback()
+        await session.close()
+        await transaction.rollback()
+    await engine.dispose()
 
 
 @pytest.fixture
-def client(db):
-    def override():
+async def client(db):
+    async def override():
         try:
             yield db
         except Exception:
-            db.rollback()
+            await db.rollback()
             raise
 
-    app.dependency_overrides[get_db] = override
-    for route in app.routes:
-        if hasattr(route, "app") and hasattr(
-            route.app, "dependency_overrides"
-        ):
-            route.app.dependency_overrides[get_db] = override
-    with TestClient(app) as client:
+    app.dependency_overrides[get_session] = override
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
         yield client
-    for route in app.routes:
-        if hasattr(route, "app") and hasattr(
-            route.app, "dependency_overrides"
-        ):
-            route.app.dependency_overrides.clear()
+    app.dependency_overrides.clear()
 
 
 @pytest.fixture
-def admin(client, db):
+async def admin(client, db):
     db.add(
         User(
             username="test_admin",
@@ -53,55 +56,59 @@ def admin(client, db):
             password_hash=hash_password("Password123!"),
         )
     )
-    db.commit()
+    await db.commit()
     return {
         "Authorization": "Bearer "
-        + client.post(
-            "/api/v1/auth/login",
-            json={"username": "test_admin", "password": "Password123!"},
+        + (
+            await client.post(
+                "/api/v1/auth/login",
+                json={"username": "test_admin", "password": "Password123!"},
+            )
         ).json()["access_token"]
     }
 
 
 @pytest.fixture
-def member(client):
-    data = client.post(
-        "/api/v1/auth/register",
-        json={
-            "username": "test_member",
-            "email": "member@tests.example",
-            "password": "Password123!",
-        },
+async def member(client):
+    data = (
+        await client.post(
+            "/api/v1/auth/register",
+            json={
+                "username": "test_member",
+                "email": "member@example.com",
+                "last_name": "Иванов",
+                "first_name": "Иван",
+                "password": "Password123!",
+            },
+        )
     ).json()
     return {"Authorization": "Bearer " + data["access_token"]}
 
 
 @pytest.fixture
-def catalog(client, admin):
-    def post(path, data):
-        response = client.post("/api/v1" + path, json=data, headers=admin)
+async def catalog(client, admin):
+
+    async def post(path, data):
+        response = await client.post("/api/v1" + path, json=data, headers=admin)
         assert response.status_code == 201, response.text
         return response.json()
 
-    gram = post("/units", {"name": "Тест грамм", "symbol": "г"})
-    spoon = post("/units", {"name": "Тест ложка", "symbol": "лж"})
-    category = post("/categories", {"name": "Тест десерт"})
-    flour = post(
+    gram = await post("/units", {"name": "Тест грамм", "symbol": "г"})
+    spoon = await post("/units", {"name": "Тест ложка", "symbol": "лж"})
+    category = await post("/categories", {"name": "Тест десерт"})
+    flour = await post(
         "/ingredients", {"name": "Тест мука", "base_unit_id": gram["id"]}
     )
-    post(
+    await post(
         f"/ingredients/{flour['id']}/conversions",
         {"unit_id": spoon["id"], "factor": "25"},
     )
-    post(
+    await post(
         f"/ingredients/{flour['id']}/prices",
         {"amount": "100", "quantity": "1000", "unit_id": gram["id"]},
     )
     return dict(
-        gram=gram["id"],
-        spoon=spoon["id"],
-        category=category["id"],
-        flour=flour["id"],
+        gram=gram["id"], spoon=spoon["id"], category=category["id"], flour=flour["id"]
     )
 
 
@@ -156,7 +163,7 @@ def payload(catalog):
 
 
 @pytest.fixture
-def recipe(client, admin, payload):
-    response = client.post("/api/v1/recipes", json=payload, headers=admin)
+async def recipe(client, admin, payload):
+    response = await client.post("/api/v1/recipes", json=payload, headers=admin)
     assert response.status_code == 201, response.text
     return response.json()

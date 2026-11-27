@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "path": "/api/v1/auth/me",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "path": "/api/v1/recipes",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "path": "/api/v1/recipes/-1",
+      "expected": 422,
+      "actual": 422,
+      "passed": true
+    },
+    {
+      "path": "/api/v1/auth/register",
+      "expected": 422,
+      "actual": 422,
+      "passed": true
+    },
+    {
+      "path": "/api/v1/auth/login",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "path": "search SQL-like text",
+      "actual": 200,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "scope": "Basic HTTP negative checks, not a penetration audit"
+}

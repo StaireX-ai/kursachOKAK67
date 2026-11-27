@@ -1,0 +1,143 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+class AuthSession {
+id: str
+user_id: int
+expires_at: datetime
+revoked: bool
+}
+Base <|-- AuthSession
+class Base {
+
+}
+SQLModel <|-- Base
+class Category {
+id: int | None
+name: str
+}
+Base <|-- Category
+class Conversion {
+id: int | None
+ingredient_id: int
+unit_id: int
+factor: Decimal
+}
+Base <|-- Conversion
+class Ingredient {
+id: int | None
+name: str
+base_unit_id: int
+image_url: str | None
+}
+Base <|-- Ingredient
+class IngredientPrice {
+id: int | None
+ingredient_id: int
+amount: Decimal
+quantity: Decimal
+unit_id: int
+effective_at: datetime
+}
+Base <|-- IngredientPrice
+class Recipe {
+id: int | None
+title: str
+description: str
+servings: int
+created_at: datetime
+}
+Base <|-- Recipe
+class RecipeCategory {
+id: int | None
+recipe_id: int
+category_id: int
+}
+Base <|-- RecipeCategory
+class RecipeIngredient {
+id: int | None
+recipe_id: int
+ingredient_id: int
+quantity: Decimal
+unit_id: int
+optional: bool
+}
+Base <|-- RecipeIngredient
+class RecipePhoto {
+id: int | None
+recipe_id: int
+url: str
+}
+Base <|-- RecipePhoto
+class RecipeStep {
+id: int | None
+recipe_id: int
+position: int
+action: str
+duration_minutes: Decimal
+}
+Base <|-- RecipeStep
+class Review {
+id: int | None
+recipe_id: int
+user_id: int
+rating: int
+text: str
+status: str
+created_at: datetime
+}
+Base <|-- Review
+class StepIngredient {
+id: int | None
+step_id: int
+ingredient_id: int
+quantity: Decimal
+unit_id: int
+}
+Base <|-- StepIngredient
+class StepPhoto {
+id: int | None
+step_id: int
+url: str
+}
+Base <|-- StepPhoto
+class StepPredecessor {
+id: int | None
+step_id: int
+predecessor_id: int
+}
+Base <|-- StepPredecessor
+class Story {
+id: int | None
+recipe_id: int
+user_id: int
+text: str
+created_at: datetime
+}
+Base <|-- Story
+class StoryPhoto {
+id: int | None
+story_id: int
+url: str
+}
+Base <|-- StoryPhoto
+class Unit {
+id: int | None
+name: str
+symbol: str
+}
+Base <|-- Unit
+class User {
+id: int | None
+username: str
+email: str
+password_hash: str
+role: str
+created_at: datetime
+last_name: str
+first_name: str
+patronymic: str
+get_full_name()
+}
+Base <|-- User
+@enduml

@@ -11,7 +11,7 @@ def request():
     r.session = {
         "access_token": "old",
         "refresh_token": "refresh",
-        "api_version": "v2",
+        "api_version": "v1",
     }
     return r
 
@@ -55,18 +55,14 @@ def test_client_failed_refresh():
 @pytest.mark.parametrize(
     "reply",
     [
-        response(
-            422, {"detail": [{"loc": ["body", "title"], "msg": "required"}]}
-        ),
+        response(422, {"detail": [{"loc": ["body", "title"], "msg": "required"}]}),
         response(500, content=b"bad"),
     ],
 )
 def test_error_messages(reply):
     r = request()
     with patch("recipes.client.httpx.Client") as factory:
-        factory.return_value.__enter__.return_value.request.return_value = (
-            reply
-        )
+        factory.return_value.__enter__.return_value.request.return_value = reply
         with pytest.raises(APIError):
             call(r, "GET", "/recipes")
 
@@ -90,9 +86,7 @@ def test_export_delete_and_upload():
         assert call(r, "GET", "/recipes/1/export.docx") == b"doc"
         client.request.return_value = response(204)
         assert call(r, "DELETE", "/recipes/1") is None
-    r = RequestFactory().post(
-        "/", {"photos": SimpleUploadedFile("x.png", b"file")}
-    )
+    r = RequestFactory().post("/", {"photos": SimpleUploadedFile("x.png", b"file")})
     r.session = {}
     with patch("recipes.client.call", return_value={"url": "/media/x.jpg"}):
         assert upload_files(r, "photos") == ["/media/x.jpg"]

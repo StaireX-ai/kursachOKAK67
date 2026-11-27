@@ -1,13 +1,14 @@
-"""Повторяемое заполнение учебной базы; существующие данные не удаляются."""
+import asyncio
 
+"Повторяемое заполнение учебной базы; существующие данные не удаляются."
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from sqlalchemy import select, func
-from api.db import SessionLocal
-from api.models import *
-from api.security import hash_password
-from api.schemas import RecipeWrite
-from api.services import write_recipe
+from app.db.database import async_session, close_db
+from app.models import *
+from app.core.security import hash_password
+from app.schemas import RecipeWrite
+from app.controllers.recipe_service import write_recipe
 
 PRODUCTS = [
     "Мука",
@@ -415,20 +416,20 @@ RECIPES = [
 ]
 
 
-def main():
+async def main():
     """Добавляет демонстрационные данные без удаления пользовательских."""
-    with SessionLocal() as db:
+    async with async_session() as db:
 
-        def ensure(model, name, **values):
-            obj = db.scalar(select(model).where(model.name == name))
+        async def ensure(model, name, **values):
+            obj = await db.scalar(select(model).where(model.name == name))
             if obj is None:
                 obj = model(name=name, **values)
                 db.add(obj)
-                db.flush()
+                await db.flush()
             return obj
 
         units = {
-            name: ensure(Unit, name, symbol=symbol)
+            name: await ensure(Unit, name, symbol=symbol)
             for name, symbol in [
                 ("Грамм", "г"),
                 ("Миллилитр", "мл"),
@@ -440,38 +441,58 @@ def main():
             ]
         }
         categories = {
-            name: ensure(Category, name)
+            name: await ensure(Category, name)
             for name in sorted({r[2] for r in RECIPES})
         }
         passwords = {
-            name: hash_password(password)
-            for name, password in [
-                ("admin", "admin12345!"),
-                ("reader", "reader12345!"),
-            ]
+            name: await asyncio.to_thread(hash_password, password)
+            for name, password in [("admin", "admin12345!"), ("reader", "reader12345!")]
         }
         for name, password_hash in passwords.items():
-            if not db.scalar(select(User).where(User.username == name)):
+            if not await db.scalar(select(User).where(User.username == name)):
                 db.add(
                     User(
                         username=name,
                         email=name + "@example.test",
                         password_hash=password_hash,
                         role="admin" if name == "admin" else "user",
+                        last_name="Барболин" if name == "admin" else "Иванов",
+                        first_name="Максим" if name == "admin" else "Иван",
+                        patronymic="Олегович" if name == "admin" else "Иванович",
                     )
                 )
         for n in range(1, 49):
             name = f"demo_user_{n:02}"
-            if not db.scalar(select(User).where(User.username == name)):
+            if not await db.scalar(select(User).where(User.username == name)):
                 db.add(
                     User(
                         username=name,
                         email=name + "@example.test",
                         password_hash=passwords["reader"],
                         role="user",
+                        last_name=[
+                            "Смирнов",
+                            "Иванов",
+                            "Кузнецов",
+                            "Соколов",
+                            "Попов",
+                            "Лебедев",
+                            "Новиков",
+                            "Морозов",
+                            "Петров",
+                            "Волков",
+                        ][n % 10],
+                        first_name=[
+                            "Александр",
+                            "Алексей",
+                            "Дмитрий",
+                            "Сергей",
+                            "Андрей",
+                        ][(n // 10) % 5],
+                        patronymic="Иванович",
                     )
                 )
-        db.commit()
+        await db.commit()
         products = {}
         for n, name in enumerate(PRODUCTS):
             unit = (
@@ -479,14 +500,11 @@ def main():
                 if name in ["Молоко", "Масло растительное"]
                 else units["Штука"] if name == "Яйца" else units["Грамм"]
             )
-            obj = ensure(
-                Ingredient,
-                name,
-                base_unit_id=unit.id,
-                image_url="/media/demo/food.jpg",
+            obj = await ensure(
+                Ingredient, name, base_unit_id=unit.id, image_url="/media/demo/food.jpg"
             )
             products[name] = obj
-            if not db.scalar(
+            if not await db.scalar(
                 select(Conversion).where(Conversion.ingredient_id == obj.id)
             ):
                 if unit == units["Грамм"]:
@@ -495,25 +513,13 @@ def main():
                         (units["Столовая ложка"], 25 if name == "Рис" else 15),
                     ]
                 elif unit == units["Миллилитр"]:
-                    pairs = [
-                        (units["Литр"], 1000),
-                        (units["Столовая ложка"], 15),
-                    ]
+                    pairs = [(units["Литр"], 1000), (units["Столовая ложка"], 15)]
                 else:
-                    pairs = [
-                        (units["Грамм"], Decimal(".02")),
-                        (units["Килограмм"], 20),
-                    ]
+                    pairs = [(units["Грамм"], Decimal(".02")), (units["Килограмм"], 20)]
                 for u, f in pairs:
-                    db.add(
-                        Conversion(
-                            ingredient_id=obj.id, unit_id=u.id, factor=f
-                        )
-                    )
-            if not db.scalar(
-                select(IngredientPrice).where(
-                    IngredientPrice.ingredient_id == obj.id
-                )
+                    db.add(Conversion(ingredient_id=obj.id, unit_id=u.id, factor=f))
+            if not await db.scalar(
+                select(IngredientPrice).where(IngredientPrice.ingredient_id == obj.id)
             ):
                 for days, multiplier in [(60, 1), (1, Decimal("1.1"))]:
                     db.add(
@@ -526,12 +532,10 @@ def main():
                             - timedelta(days=days),
                         )
                     )
-        db.commit()
-        reader = db.scalar(select(User).where(User.username == "reader"))
-        for n, (title, names, category, action, duration) in enumerate(
-            RECIPES
-        ):
-            if db.scalar(select(Recipe).where(Recipe.title == title)):
+        await db.commit()
+        reader = await db.scalar(select(User).where(User.username == "reader"))
+        for n, (title, names, category, action, duration) in enumerate(RECIPES):
+            if await db.scalar(select(Recipe).where(Recipe.title == title)):
                 continue
             parts = []
             for i, name in enumerate(names):
@@ -541,8 +545,7 @@ def main():
                     if name == "Яйца"
                     else (
                         15
-                        if name
-                        in ["Мёд", "Сахар", "Корица", "Масло сливочное"]
+                        if name in ["Мёд", "Сахар", "Корица", "Масло сливочное"]
                         else 200 if i == 0 else 100
                     )
                 )
@@ -554,7 +557,7 @@ def main():
                         "optional": False,
                     }
                 )
-            recipe = write_recipe(
+            recipe = await write_recipe(
                 db,
                 RecipeWrite(
                     title=title,
@@ -598,15 +601,16 @@ def main():
                 text="Учебный пример истории приготовления.",
             )
             db.add(story)
-            db.flush()
+            await db.flush()
             db.add(StoryPhoto(story_id=story.id, url="/media/demo/food.jpg"))
-            db.commit()
+            await db.commit()
         counts = {
-            table.name: db.scalar(select(func.count()).select_from(table))
+            table.name: await db.scalar(select(func.count()).select_from(table))
             for table in Recipe.metadata.sorted_tables
         }
         print(counts)
+    await close_db()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

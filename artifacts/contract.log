@@ -1,0 +1,73 @@
+Schemathesis v4.6.4
+━━━━━━━━━━━━━━━━━━━
+
+
+ ✅  Loaded specification from http://127.0.0.1:8101/api/v1/openapi.json (in    
+ 0.37s)                                                                         
+
+     Base URL:         http://127.0.0.1:8101/                                   
+     Specification:    Open API 3.1.0                                           
+     Operations:       21 selected / 35 total                                   
+
+
+ ✅  API capabilities:                                                          
+
+     Supports NULL byte in headers:    ✘                                        
+
+ ✅  Fuzzing (in 62.10s)                                                        
+                                                                                
+     ✅ 21 passed                                                               
+
+=================================== WARNINGS ===================================
+
+Authentication failed: 3 operations returned authentication errors
+
+401 Unauthorized (3 operations):
+  - PATCH /api/v1/recipes/{oid}
+  - POST /api/v1/categories
+  - POST /api/v1/ingredients
+
+💡 Ensure valid authentication credentials are set via --auth or -H
+
+Missing test data: 2 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
+
+  - GET /api/v1/ingredients/{oid}/convert
+  - GET /api/v1/recipes/{oid}/export.{kind}
+
+💡 Provide realistic parameter values in your config file so tests can access existing resources
+
+Schema validation mismatch: 9 operations mostly rejected generated data due to validation errors, indicating schema constraints don't match API validation
+
+  - DELETE /api/v1/recipes/{oid}
+  - GET /api/v1/auth/me
+  - GET /api/v1/ingredients/{oid}/convert
+  + 6 more
+
+💡 Check your schema constraints - API validation may be stricter than documented
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 21/35
+  Tested: 21
+
+Test Phases:
+  ⏭  Examples (disabled)
+  ⏭  Coverage (disabled)
+  ✅ Fuzzing
+  ⏭  Stateful (disabled)
+
+Warnings:
+  ⚠️ Missing authentication: 3 operations returned only 401/403 responses
+  ⚠️ Missing valid test data: 2 operations repeatedly returned 404 responses
+  ⚠️ Schema validation mismatch: 9 operations mostly rejected generated data
+
+Test cases:
+  140 generated, 140 passed
+
+Reports:
+  - JUNIT: artifacts/contract/junit-20261127T060624Z.xml
+
+Seed: 67
+
+============================= 3 warnings in 62.14s =============================

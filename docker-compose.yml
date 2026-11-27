@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: recipes
       POSTGRES_PASSWORD: recipes
-      POSTGRES_DB: recipes_orm
+      POSTGRES_DB: recipes_async
     ports: ['127.0.0.1:5433:5432']
     volumes: ['recipe_db:/var/lib/postgresql/data']
     healthcheck:

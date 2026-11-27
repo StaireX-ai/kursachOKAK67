@@ -43,9 +43,7 @@ def upgrade() -> None:
         sa.CheckConstraint("servings > 0", name="ck_recipe_servings"),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index(
-        op.f("ix_recipes_title"), "recipes", ["title"], unique=False
-    )
+    op.create_index(op.f("ix_recipes_title"), "recipes", ["title"], unique=False)
     op.create_table(
         "units",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -90,16 +88,10 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("recipe_id", sa.Integer(), nullable=False),
         sa.Column("category_id", sa.Integer(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["category_id"], ["categories.id"], ondelete="CASCADE"
-        ),
-        sa.ForeignKeyConstraint(
-            ["recipe_id"], ["recipes.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["category_id"], ["categories.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(["recipe_id"], ["recipes.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint(
-            "recipe_id", "category_id", name="uq_recipe_category"
-        ),
+        sa.UniqueConstraint("recipe_id", "category_id", name="uq_recipe_category"),
     )
     op.create_index(
         op.f("ix_recipe_categories_category_id"),
@@ -118,9 +110,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("recipe_id", sa.Integer(), nullable=False),
         sa.Column("url", sa.Text(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["recipe_id"], ["recipes.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["recipe_id"], ["recipes.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
@@ -142,13 +132,9 @@ def upgrade() -> None:
         ),
         sa.CheckConstraint("duration_minutes >= 0", name="ck_step_duration"),
         sa.CheckConstraint("position > 0", name="ck_step_position"),
-        sa.ForeignKeyConstraint(
-            ["recipe_id"], ["recipes.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["recipe_id"], ["recipes.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint(
-            "recipe_id", "position", name="uq_recipe_step_position"
-        ),
+        sa.UniqueConstraint("recipe_id", "position", name="uq_recipe_step_position"),
     )
     op.create_index(
         op.f("ix_recipe_steps_recipe_id"),
@@ -174,12 +160,8 @@ def upgrade() -> None:
             "status IN ('pending', 'approved', 'rejected')",
             name="ck_review_status",
         ),
-        sa.CheckConstraint(
-            "rating >= 0 AND rating <= 10", name="ck_review_rating"
-        ),
-        sa.ForeignKeyConstraint(
-            ["recipe_id"], ["recipes.id"], ondelete="CASCADE"
-        ),
+        sa.CheckConstraint("rating >= 0 AND rating <= 10", name="ck_review_rating"),
+        sa.ForeignKeyConstraint(["recipe_id"], ["recipes.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(
             ["user_id"],
             ["users.id"],
@@ -189,9 +171,7 @@ def upgrade() -> None:
     op.create_index(
         op.f("ix_reviews_recipe_id"), "reviews", ["recipe_id"], unique=False
     )
-    op.create_index(
-        op.f("ix_reviews_status"), "reviews", ["status"], unique=False
-    )
+    op.create_index(op.f("ix_reviews_status"), "reviews", ["status"], unique=False)
     op.create_table(
         "stories",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -204,9 +184,7 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
             nullable=False,
         ),
-        sa.ForeignKeyConstraint(
-            ["recipe_id"], ["recipes.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["recipe_id"], ["recipes.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(
             ["user_id"],
             ["users.id"],
@@ -246,9 +224,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("ingredient_id", sa.Integer(), nullable=False),
         sa.Column("amount", sa.Numeric(precision=20, scale=6), nullable=False),
-        sa.Column(
-            "quantity", sa.Numeric(precision=20, scale=6), nullable=False
-        ),
+        sa.Column("quantity", sa.Numeric(precision=20, scale=6), nullable=False),
         sa.Column("unit_id", sa.Integer(), nullable=False),
         sa.Column(
             "effective_at",
@@ -284,29 +260,21 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("recipe_id", sa.Integer(), nullable=False),
         sa.Column("ingredient_id", sa.Integer(), nullable=False),
-        sa.Column(
-            "quantity", sa.Numeric(precision=20, scale=6), nullable=False
-        ),
+        sa.Column("quantity", sa.Numeric(precision=20, scale=6), nullable=False),
         sa.Column("unit_id", sa.Integer(), nullable=False),
         sa.Column("optional", sa.Boolean(), nullable=False),
-        sa.CheckConstraint(
-            "quantity > 0", name="ck_recipe_ingredient_quantity"
-        ),
+        sa.CheckConstraint("quantity > 0", name="ck_recipe_ingredient_quantity"),
         sa.ForeignKeyConstraint(
             ["ingredient_id"],
             ["ingredients.id"],
         ),
-        sa.ForeignKeyConstraint(
-            ["recipe_id"], ["recipes.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["recipe_id"], ["recipes.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(
             ["unit_id"],
             ["units.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint(
-            "recipe_id", "ingredient_id", name="uq_recipe_ingredient"
-        ),
+        sa.UniqueConstraint("recipe_id", "ingredient_id", name="uq_recipe_ingredient"),
     )
     op.create_index(
         op.f("ix_recipe_ingredients_recipe_id"),
@@ -319,26 +287,20 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("step_id", sa.Integer(), nullable=False),
         sa.Column("ingredient_id", sa.Integer(), nullable=False),
-        sa.Column(
-            "quantity", sa.Numeric(precision=20, scale=6), nullable=False
-        ),
+        sa.Column("quantity", sa.Numeric(precision=20, scale=6), nullable=False),
         sa.Column("unit_id", sa.Integer(), nullable=False),
         sa.CheckConstraint("quantity > 0", name="ck_step_ingredient_quantity"),
         sa.ForeignKeyConstraint(
             ["ingredient_id"],
             ["ingredients.id"],
         ),
-        sa.ForeignKeyConstraint(
-            ["step_id"], ["recipe_steps.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["step_id"], ["recipe_steps.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(
             ["unit_id"],
             ["units.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint(
-            "step_id", "ingredient_id", name="uq_step_ingredient"
-        ),
+        sa.UniqueConstraint("step_id", "ingredient_id", name="uq_step_ingredient"),
     )
     op.create_index(
         op.f("ix_step_ingredients_step_id"),
@@ -351,9 +313,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("step_id", sa.Integer(), nullable=False),
         sa.Column("url", sa.Text(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["step_id"], ["recipe_steps.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["step_id"], ["recipe_steps.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
@@ -373,13 +333,9 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ["predecessor_id"], ["recipe_steps.id"], ondelete="CASCADE"
         ),
-        sa.ForeignKeyConstraint(
-            ["step_id"], ["recipe_steps.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["step_id"], ["recipe_steps.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint(
-            "step_id", "predecessor_id", name="uq_step_predecessor"
-        ),
+        sa.UniqueConstraint("step_id", "predecessor_id", name="uq_step_predecessor"),
     )
     op.create_index(
         op.f("ix_step_predecessors_step_id"),
@@ -392,9 +348,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("story_id", sa.Integer(), nullable=False),
         sa.Column("url", sa.Text(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["story_id"], ["stories.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["story_id"], ["stories.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
@@ -411,15 +365,11 @@ def downgrade() -> None:
     # ### commands auto generated by Alembic - please adjust! ###
     op.drop_index(op.f("ix_story_photos_story_id"), table_name="story_photos")
     op.drop_table("story_photos")
-    op.drop_index(
-        op.f("ix_step_predecessors_step_id"), table_name="step_predecessors"
-    )
+    op.drop_index(op.f("ix_step_predecessors_step_id"), table_name="step_predecessors")
     op.drop_table("step_predecessors")
     op.drop_index(op.f("ix_step_photos_step_id"), table_name="step_photos")
     op.drop_table("step_photos")
-    op.drop_index(
-        op.f("ix_step_ingredients_step_id"), table_name="step_ingredients"
-    )
+    op.drop_index(op.f("ix_step_ingredients_step_id"), table_name="step_ingredients")
     op.drop_table("step_ingredients")
     op.drop_index(
         op.f("ix_recipe_ingredients_recipe_id"),
@@ -435,9 +385,7 @@ def downgrade() -> None:
         table_name="ingredient_prices",
     )
     op.drop_table("ingredient_prices")
-    op.drop_index(
-        op.f("ix_conversions_ingredient_id"), table_name="conversions"
-    )
+    op.drop_index(op.f("ix_conversions_ingredient_id"), table_name="conversions")
     op.drop_table("conversions")
     op.drop_index(op.f("ix_stories_recipe_id"), table_name="stories")
     op.drop_table("stories")
@@ -446,9 +394,7 @@ def downgrade() -> None:
     op.drop_table("reviews")
     op.drop_index(op.f("ix_recipe_steps_recipe_id"), table_name="recipe_steps")
     op.drop_table("recipe_steps")
-    op.drop_index(
-        op.f("ix_recipe_photos_recipe_id"), table_name="recipe_photos"
-    )
+    op.drop_index(op.f("ix_recipe_photos_recipe_id"), table_name="recipe_photos")
     op.drop_table("recipe_photos")
     op.drop_index(
         op.f("ix_recipe_categories_recipe_id"), table_name="recipe_categories"

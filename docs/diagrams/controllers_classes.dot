@@ -1,0 +1,12 @@
+digraph Classes {
+graph [rankdir=TB, bgcolor="white", nodesep=0.3, ranksep=0.6];
+node [shape=record,fontname="DejaVu Sans",fontsize=10];
+"AuthController" [label="{AuthController||async register()\lasync login()\lasync refresh()\lasync me()\lasync logout()\l}"];
+"ExportController" [label="{ExportController||async export()\l}"];
+"IngredientController" [label="{IngredientController||async ingredients()\lasync add_ingredient()\lasync edit_ingredient()\lasync delete_ingredient()\lasync add_conversion()\lasync convert()\lasync prices()\lasync add_price()\l}"];
+"MediaController" [label="{MediaController||async upload()\l}"];
+"RecipeController" [label="{RecipeController||async list_recipes()\lasync recipe_detail()\lasync create_recipe()\lasync update_recipe()\lasync patch_recipe()\lasync delete_recipe()\l}"];
+"ReferenceController" [label="{ReferenceController||async units()\lasync add_unit()\lasync categories()\lasync add_category()\lasync edit_category()\lasync delete_category()\l}"];
+"ReviewController" [label="{ReviewController||async reviews()\lasync add_review()\lasync moderation()\lasync moderate()\l}"];
+"StoryController" [label="{StoryController||async stories()\lasync add_story()\l}"];
+}

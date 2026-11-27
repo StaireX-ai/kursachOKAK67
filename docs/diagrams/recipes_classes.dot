@@ -1,0 +1,6 @@
+digraph Classes {
+graph [rankdir=TB, bgcolor="white", nodesep=0.3, ranksep=0.6];
+node [shape=record,fontname="DejaVu Sans",fontsize=10];
+"APIError" [label="{APIError||__init__()\l}"];
+"Exception" -> "APIError" [dir=back,arrowtail=empty];
+}

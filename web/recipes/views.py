@@ -45,9 +45,7 @@ def admin_only(view):
 def catalog(request):
     """Выводит каталог, поиск и фильтр категорий."""
     params = {
-        k: v
-        for k, v in request.GET.items()
-        if k in ["q", "category_id", "page"] and v
+        k: v for k, v in request.GET.items() if k in ["q", "category_id", "page"] and v
     }
     data = call(request, "GET", "/recipes", params=params)
     items = data if isinstance(data, list) else data["items"]
@@ -60,8 +58,7 @@ def catalog(request):
             "categories": call(request, "GET", "/categories"),
             "next_page": (
                 page + 1
-                if isinstance(data, dict)
-                and page * data["page_size"] < data["total"]
+                if isinstance(data, dict) and page * data["page_size"] < data["total"]
                 else None
             ),
             "previous_page": page - 1 if page > 1 else None,
@@ -83,9 +80,7 @@ def detail(request, oid):
                     "rating": int(request.POST.get("rating", "0")),
                 },
             )
-            messages.success(
-                request, "Отзыв отправлен на проверку администратору."
-            )
+            messages.success(request, "Отзыв отправлен на проверку администратору.")
         else:
             call(
                 request,
@@ -117,9 +112,7 @@ def login(request):
             request,
             "POST",
             "/auth/login",
-            json={
-                k: request.POST.get(k, "") for k in ["username", "password"]
-            },
+            json={k: request.POST.get(k, "") for k in ["username", "password"]},
         )
         request.session.cycle_key()
         request.session.update(tokens)
@@ -139,7 +132,14 @@ def register(request):
             "/auth/register",
             json={
                 k: request.POST.get(k, "")
-                for k in ["username", "email", "password"]
+                for k in [
+                    "username",
+                    "email",
+                    "password",
+                    "last_name",
+                    "first_name",
+                    "patronymic",
+                ]
             },
         )
         request.session.cycle_key()
@@ -155,17 +155,19 @@ def register(request):
 @require_POST
 def logout(request):
     """Завершает локальную сессию."""
+    try:
+        if request.session.get("refresh_token"):
+            call(
+                request,
+                "POST",
+                "/auth/logout",
+                json={"refresh_token": request.session["refresh_token"]},
+            )
+    except APIError:
+        messages.warning(
+            request, "Локальный выход выполнен; отзыв токена на сервере не подтверждён."
+        )
     request.session.flush()
-    return redirect("catalog")
-
-
-@require_POST
-def version(request):
-    """Переключает интерфейс между рабочими версиями API."""
-    selected = request.POST.get("version", "v2")
-    if selected not in ["v1", "v2"]:
-        return HttpResponse("Неизвестная версия", status=400)
-    request.session["api_version"] = selected
     return redirect("catalog")
 
 
@@ -207,11 +209,7 @@ def editor(request, oid=None):
                 if value:
                     allocations.append(dict(part, quantity=value))
             old = next(
-                (
-                    s
-                    for s in current.get("steps", [])
-                    if s["position"] == position
-                ),
+                (s for s in current.get("steps", []) if s["position"] == position),
                 {},
             )
             photos = (
@@ -227,28 +225,20 @@ def editor(request, oid=None):
                     "duration_minutes": request.POST[prefix + "duration"],
                     "predecessors": [
                         int(v.strip())
-                        for v in request.POST.get(
-                            prefix + "parents", ""
-                        ).split(",")
+                        for v in request.POST.get(prefix + "parents", "").split(",")
                         if v.strip()
                     ],
                     "ingredients": allocations,
                     "photos": photos,
                 }
             )
-        photos = (
-            []
-            if request.POST.get("clear_photos")
-            else current.get("photos", [])
-        )
+        photos = [] if request.POST.get("clear_photos") else current.get("photos", [])
         photos += upload_files(request, "photos")
         payload = {
             "title": request.POST.get("title", ""),
             "description": request.POST.get("description", ""),
             "servings": int(request.POST.get("servings", "1")),
-            "category_ids": [
-                int(v) for v in request.POST.getlist("categories")
-            ],
+            "category_ids": [int(v) for v in request.POST.getlist("categories")],
             "ingredients": parts,
             "steps": steps,
             "photos": photos,
@@ -331,9 +321,7 @@ def references(request):
                 json={"name": request.POST["name"]},
             )
         elif action in ["delete_category", "delete_ingredient"]:
-            resource = (
-                "categories" if action == "delete_category" else "ingredients"
-            )
+            resource = "categories" if action == "delete_category" else "ingredients"
             call(request, "DELETE", f"/{resource}/{int(oid)}")
         elif action == "ingredient":
             urls = upload_files(request, "image")
@@ -345,9 +333,7 @@ def references(request):
                     "name": request.POST["name"],
                     "base_unit_id": int(request.POST["unit_id"]),
                     "image_url": (
-                        urls[0]
-                        if urls
-                        else request.POST.get("image_url") or None
+                        urls[0] if urls else request.POST.get("image_url") or None
                     ),
                 },
             )
@@ -396,8 +382,7 @@ def converter(request):
             "GET",
             f"/ingredients/{int(request.POST['ingredient_id'])}/convert",
             params={
-                k: request.POST[k]
-                for k in ["quantity", "from_unit_id", "to_unit_id"]
+                k: request.POST[k] for k in ["quantity", "from_unit_id", "to_unit_id"]
             },
         )
     return render(
@@ -416,9 +401,7 @@ def export(request, oid, kind):
     """Передаёт пользователю файл, созданный API."""
     body = call(request, "GET", f"/recipes/{oid}/export.{kind}")
     response = HttpResponse(body, content_type="application/octet-stream")
-    response["Content-Disposition"] = (
-        f'attachment; filename="recipe-{oid}.{kind}"'
-    )
+    response["Content-Disposition"] = f'attachment; filename="recipe-{oid}.{kind}"'
     return response
 
 
@@ -431,9 +414,7 @@ def media(request, name):
     if ".." in name:
         return HttpResponse(status=404)
     try:
-        result = httpx.get(
-            settings.API_BASE_URL + "/media/" + name, timeout=10
-        )
+        result = httpx.get(settings.API_BASE_URL + "/media/" + name, timeout=10)
     except httpx.RequestError:
         return HttpResponse(status=502)
     return HttpResponse(

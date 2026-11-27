@@ -1,0 +1,257 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+class CategoryRead {
+id: int
+name: str
+}
+BaseModel <|-- CategoryRead
+class ConversionRead {
+id: int
+ingredient_id: int
+unit_id: int
+factor: Decimal
+unit_name: str | None
+}
+BaseModel <|-- ConversionRead
+class ConversionWrite {
+unit_id: int
+factor: Decimal
+}
+BaseModel <|-- ConversionWrite
+class Credentials {
+username: str
+password: str
+}
+BaseModel <|-- Credentials
+class ErrorBody {
+code: str
+message: str
+details: list[ErrorDetail]
+request_id: str
+}
+BaseModel <|-- ErrorBody
+class ErrorDetail {
+field: str
+issue: str
+}
+BaseModel <|-- ErrorDetail
+class ErrorResponse {
+error: ErrorBody
+}
+BaseModel <|-- ErrorResponse
+class IngredientRead {
+id: int
+name: str
+base_unit_id: int
+image_url: str | None
+unit_name: str
+conversions: list[ConversionRead]
+prices: list[PriceRead]
+}
+BaseModel <|-- IngredientRead
+class IngredientWrite {
+name: str
+base_unit_id: int
+image_url: str | None
+}
+BaseModel <|-- IngredientWrite
+class InheritedRead {
+ingredient_id: int
+ingredient_name: str
+quantity: Decimal
+unit_name: str
+}
+BaseModel <|-- InheritedRead
+class MediaRead {
+url: str
+}
+BaseModel <|-- MediaRead
+class Moderation {
+status: str
+}
+BaseModel <|-- Moderation
+class Named {
+name: str
+}
+BaseModel <|-- Named
+class Portion {
+ingredient_id: int
+quantity: Decimal
+unit_id: int
+optional: bool
+}
+BaseModel <|-- Portion
+class PortionRead {
+ingredient_id: int
+quantity: Decimal
+unit_id: int
+ingredient_name: str
+unit_name: str
+optional: bool
+}
+BaseModel <|-- PortionRead
+class PriceRead {
+id: int
+ingredient_id: int
+unit_id: int
+amount: Decimal
+quantity: Decimal
+effective_at: datetime
+}
+BaseModel <|-- PriceRead
+class PriceWrite {
+amount: Decimal
+quantity: Decimal
+unit_id: int
+effective_at: datetime | None
+}
+BaseModel <|-- PriceWrite
+class QuantityRead {
+quantity: Decimal
+unit_id: int
+}
+BaseModel <|-- QuantityRead
+class RecipePage {
+items: list[RecipeRead]
+total: int
+page: int
+page_size: int
+pages: int
+}
+BaseModel <|-- RecipePage
+class RecipePatch {
+title: str | None
+description: str | None
+servings: int | None
+category_ids: list[int] | None
+ingredients: list[Portion] | None
+steps: list[StepWrite] | None
+photos: list[str] | None
+}
+BaseModel <|-- RecipePatch
+class RecipeRead {
+id: int
+title: str
+description: str
+servings: int
+created_at: datetime
+category_ids: list[int]
+categories: list[CategoryRead]
+ingredients: list[PortionRead]
+steps: list[StepRead]
+photos: list[str]
+cooking_minutes: Decimal
+estimated_cost: Decimal
+mandatory_cost: Decimal
+cost_complete: bool
+missing_prices: list[str]
+}
+BaseModel <|-- RecipeRead
+class RecipeWrite {
+title: str
+description: str
+servings: int
+category_ids: list[int]
+ingredients: list[Portion]
+steps: list[StepWrite]
+photos: list[str]
+}
+BaseModel <|-- RecipeWrite
+class Refresh {
+refresh_token: str
+}
+BaseModel <|-- Refresh
+class Registration {
+username: str
+email: EmailStr
+password: str
+last_name: str
+first_name: str
+patronymic: str
+check_password()
+normalize_name()
+}
+BaseModel <|-- Registration
+class ReviewRead {
+id: int
+recipe_id: int
+user_id: int
+rating: int
+text: str
+status: str
+created_at: datetime
+username: str | None
+recipe_title: str | None
+}
+BaseModel <|-- ReviewRead
+class ReviewWrite {
+rating: int
+text: str
+}
+BaseModel <|-- ReviewWrite
+class StepRead {
+id: int
+position: int
+action: str
+duration_minutes: Decimal
+predecessors: list[int]
+ingredients: list[PortionRead]
+inherited_ingredients: list[InheritedRead]
+photos: list[str]
+}
+BaseModel <|-- StepRead
+class StepWrite {
+position: int
+action: str
+duration_minutes: Decimal
+predecessors: list[int]
+ingredients: list[Portion]
+photos: list[str]
+}
+BaseModel <|-- StepWrite
+class StoryRead {
+id: int
+recipe_id: int
+user_id: int
+text: str
+created_at: datetime
+username: str | None
+photos: list[str]
+}
+BaseModel <|-- StoryRead
+class StoryWrite {
+text: str
+photos: list[str]
+}
+BaseModel <|-- StoryWrite
+class TokenPair {
+access_token: str
+refresh_token: str
+token_type: str
+user: UserRead
+}
+BaseModel <|-- TokenPair
+class UnitRead {
+id: int
+name: str
+symbol: str
+}
+BaseModel <|-- UnitRead
+class UnitWrite {
+name: str
+symbol: str
+}
+BaseModel <|-- UnitWrite
+class UserRead {
+id: int
+username: str
+email: str
+role: str
+last_name: str
+first_name: str
+patronymic: str
+full_name: str
+}
+BaseModel <|-- UserRead
+@enduml

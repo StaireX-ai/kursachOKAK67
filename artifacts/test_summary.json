@@ -1,0 +1,14 @@
+{
+  "recorded_at": "2026-11-27T06:11:26.587110+00:00",
+  "source_sha256": "63e69afed2479676adbb529b0e3d49970243fc1e677a7f5cb58bd12a99a4b83e",
+  "tests": 174,
+  "failures": 0,
+  "skipped": 0,
+  "coverage_percent": {
+    "app/": 89.5,
+    "app/controllers/": 93.86,
+    "app/api/v1/": 94.13,
+    "web/recipes/": 97.69
+  },
+  "exit_code": 0
+}

@@ -7,13 +7,9 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY", "local-coursework-change-before-deployment"
-)
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "local-coursework-change-before-deployment")
 DEBUG = os.getenv("DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.getenv(
-    "ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"
-).split(",")
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",")
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -41,7 +37,6 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
-                "recipes.context_processors.api_version",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ]
@@ -51,7 +46,7 @@ TEMPLATES = [
 url = urlparse(
     os.getenv(
         "DATABASE_URL",
-        "postgresql+psycopg://recipes:recipes@127.0.0.1:5433/recipes_orm",
+        "postgresql+asyncpg://recipes:recipes@127.0.0.1:5433/recipes_async",
     )
 )
 DATABASES = {
@@ -76,4 +71,4 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 WSGI_APPLICATION = "config.wsgi.application"
 
-DEFAULT_API_VERSION = os.getenv("DEFAULT_API_VERSION", "v2")
+DEFAULT_API_VERSION = "v1"

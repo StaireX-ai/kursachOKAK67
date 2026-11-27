@@ -6,7 +6,6 @@ urlpatterns = [
     path("login/", views.login, name="login"),
     path("register/", views.register, name="register"),
     path("logout/", views.logout, name="logout"),
-    path("version/", views.version, name="version"),
     path("recipes/new/", views.editor, name="new"),
     path("recipes/<int:oid>/", views.detail, name="detail"),
     path("recipes/<int:oid>/edit/", views.editor, name="edit"),
